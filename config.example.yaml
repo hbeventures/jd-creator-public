@@ -1,0 +1,27 @@
+# JD Creator Configuration
+# Copy this to config.yaml and customize for your search.
+
+# Companies to research — the tool will search their career pages for matching roles.
+# 'slug' is optional and will be auto-derived from the company name if omitted.
+# 'urls' is optional — add direct job posting URLs if you have them.
+companies:
+  - name: Ramp
+  - name: Brex
+  - name: Figma
+
+# The role to search for across all companies
+role: "Lifecycle Marketing"
+
+# Output configuration — details about YOUR company and the role you're hiring for.
+output:
+  company_name: "Your Company"
+  role_title: "Lifecycle Marketing Manager"
+  department: "Marketing"
+  location: "San Francisco, CA (Hybrid)"
+  salary_range: "$130,000 – $170,000"
+  tone: "professional, warm, and inclusive"
+  about_company: ""
+  additional_context: ""
+
+# Anthropic API key — or set the ANTHROPIC_API_KEY environment variable
+# anthropic_api_key: "sk-ant-..."

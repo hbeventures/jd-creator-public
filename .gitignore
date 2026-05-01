@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+output/
+research_cache/
+profiles/*.json
+!profiles/.gitkeep
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.DS_Store

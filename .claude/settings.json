@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "pip*",
+      "git*",
+      "gh*",
+      "mcp*",
+      "bash*",
+      "WebFetch*",
+      "fetch*",
+      "Bash*",
+      "Bash",
+      "Read",
+      "Write"
+    ]
+  }
+}

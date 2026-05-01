@@ -1,0 +1,196 @@
+# Reference List: Top Series B-D Startups in Silicon Valley / SF Bay Area
+# Compiled for JD research. Verified against ATS APIs for active hiring.
+# Last updated: 2026-02-13
+
+companies:
+  # ── AI / ML ──────────────────────────────────────────────────────
+  - name: Glean
+    slug: glean
+    category: AI / Enterprise Search
+    stage: Series D
+    description: AI-powered enterprise search and knowledge management
+
+  - name: Harvey
+    slug: harvey
+    category: AI / Legal
+    stage: Series C
+    description: AI assistant for legal professionals
+
+  - name: Sierra
+    slug: sierra
+    category: AI / Customer Experience
+    stage: Series C
+    description: AI agents for customer experience (founded by Bret Taylor)
+
+  - name: Perplexity
+    slug: perplexityai
+    category: AI / Search
+    stage: Series B
+    description: AI-powered answer engine and search platform
+
+  - name: Together AI
+    slug: togetherai
+    category: AI / Infrastructure
+    stage: Series B
+    description: Cloud platform for building and running generative AI
+
+  - name: Weights & Biases
+    slug: wandb
+    category: AI / MLOps
+    stage: Series C
+    description: ML experiment tracking and model management platform
+
+  - name: Replit
+    slug: replit
+    category: AI / Dev Tools
+    stage: Series B
+    description: AI-powered software development and deployment platform
+
+  - name: Character AI
+    slug: character-ai
+    category: AI / Consumer
+    stage: Series C
+    description: Personalized AI character platform
+
+  - name: EvenUp
+    slug: evenup
+    category: AI / Legal
+    stage: Series D
+    description: AI-powered demand letters and legal documents for injury law
+
+  # ── Fintech ──────────────────────────────────────────────────────
+  - name: Mercury
+    slug: mercury
+    category: Fintech / Banking
+    stage: Series C
+    description: Business banking for startups and scaling companies
+
+  - name: Ramp
+    slug: ramp
+    category: Fintech / Spend Management
+    stage: Series D
+    description: AI-powered corporate card and spend management platform
+
+  - name: Brex
+    slug: brex
+    category: Fintech / Spend Management
+    stage: Series D
+    description: AI-powered spend platform with cards, banking, and payments
+
+  - name: Sardine
+    slug: sardine
+    category: Fintech / Fraud
+    stage: Series C
+    description: Fraud prevention and compliance platform for fintechs
+
+  - name: Unit
+    slug: unit
+    category: Fintech / BaaS
+    stage: Series C
+    description: Banking-as-a-service platform for embedded finance
+
+  # ── Dev Tools / Infrastructure ───────────────────────────────────
+  - name: Vercel
+    slug: vercel
+    category: Dev Tools / Hosting
+    stage: Series D
+    description: Frontend cloud platform and creators of Next.js
+
+  - name: Supabase
+    slug: supabase
+    category: Dev Tools / Database
+    stage: Series C
+    description: Open source Firebase alternative (Postgres-based)
+
+  - name: Neon
+    slug: neondatabase
+    category: Dev Tools / Database
+    stage: Series C
+    description: Serverless Postgres with branching and autoscaling
+
+  - name: PostHog
+    slug: posthog
+    category: Dev Tools / Analytics
+    stage: Series C
+    description: Open source product analytics and feature flagging
+
+  - name: Temporal
+    slug: temporal
+    category: Dev Tools / Infrastructure
+    stage: Series B
+    description: Durable execution platform for distributed systems
+
+  - name: Railway
+    slug: railway
+    category: Dev Tools / PaaS
+    stage: Series B
+    description: Infrastructure platform for deploying apps and databases
+
+  # ── SaaS / Enterprise ────────────────────────────────────────────
+  - name: Vanta
+    slug: vanta
+    category: SaaS / Security Compliance
+    stage: Series C
+    description: Automated security compliance (SOC 2, ISO 27001, etc.)
+
+  - name: Ashby
+    slug: ashby
+    category: SaaS / HR Tech
+    stage: Series C
+    description: All-in-one recruiting and hiring platform
+
+  - name: Linear
+    slug: linear
+    category: SaaS / Project Management
+    stage: Series C
+    description: Modern issue tracking and project management tool
+
+  - name: Retool
+    slug: retool
+    category: SaaS / Internal Tools
+    stage: Series C
+    description: Low-code platform for building internal tools
+
+  - name: Ironclad
+    slug: ironcladhq
+    category: SaaS / Legal
+    stage: Series D
+    description: Digital contracting and contract lifecycle management
+
+  - name: Merge
+    slug: merge
+    category: SaaS / Integrations
+    stage: Series B
+    description: Unified API for B2B integrations (HR, ATS, CRM, etc.)
+
+  - name: Captions
+    slug: captions
+    category: SaaS / Video
+    stage: Series C
+    description: AI-powered video creation and editing platform
+
+  - name: Watershed
+    slug: watershed
+    category: SaaS / Climate
+    stage: Series C
+    description: Enterprise climate platform for measuring and reducing emissions
+
+  # ── Health / Bio ─────────────────────────────────────────────────
+  - name: Grow Therapy
+    slug: growtherapy
+    category: Health Tech
+    stage: Series C
+    description: Platform connecting patients with therapists and handling insurance
+
+  # ── HR / People ─────────────────────────────────────────────────
+  - name: Rippling
+    slug: rippling
+    category: HR / Workforce Platform
+    stage: Series D
+    description: Unified HR, IT, and finance platform for businesses
+
+  - name: Deel
+    slug: deel
+    category: HR / Global Payroll
+    stage: Series D
+    description: Global payroll and compliance for international teams
