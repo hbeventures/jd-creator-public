@@ -19,8 +19,8 @@ from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("jd-creator", instructions="""
 JD Creator: A research-driven job description generator.
-Use these tools to create polished job descriptions based on competitive research
-and company voice profiles.
+Use these tools to create polished job descriptions based on competitive research,
+company voice profiles, and the hiring manager's own point of view.
 """)
 
 PROJECT_DIR = Path(__file__).parent
@@ -38,6 +38,12 @@ async def create_jd(
     location: str = "",
     salary_range: str = "",
     use_reference_companies: bool = True,
+    your_name: str = "",
+    your_role: str = "",
+    your_philosophy: str = "",
+    role_story: str = "",
+    success_at_90_days: str = "",
+    founders: str = "",
 ) -> str:
     """Create a job description by researching similar roles at top companies.
 
@@ -53,6 +59,12 @@ async def create_jd(
         location: Job location
         salary_range: Salary range to include
         use_reference_companies: If True, also search the 35 reference companies
+        your_name: Your name (the hiring manager) — shapes JD voice
+        your_role: Your role/title (e.g. "Head of Marketing")
+        your_philosophy: Your hiring philosophy (one or two sentences)
+        role_story: Why this role exists now (the narrative, not the spec)
+        success_at_90_days: What success looks like 90 days into the role
+        founders: Comma-separated founders/operators we admire (e.g. "Patrick Collison,Tobi Lütke")
     """
     from main import run_pipeline
 
@@ -80,6 +92,16 @@ async def create_jd(
             "location": location,
             "salary_range": salary_range,
         },
+        "hiring_manager_overrides": {
+            "name": your_name,
+            "role": your_role,
+            "company": your_company_name or (your_company.title() if your_company else ""),
+            "hiring_philosophy": your_philosophy,
+            "role_story": role_story,
+            "success_at_90_days": success_at_90_days,
+        },
+        "founders": [f.strip() for f in founders.split(",") if f.strip()],
+        "use_web_search": True,
     }
 
     if your_company:
@@ -117,6 +139,66 @@ async def build_voice_profile(
 
 
 @mcp.tool()
+async def save_hiring_manager_profile(
+    name: str = "",
+    role: str = "",
+    company: str = "",
+    hiring_philosophy: str = "",
+    role_story: str = "",
+    success_at_90_days: str = "",
+    company_slug: str = "",
+) -> str:
+    """Persist a hiring manager profile (who YOU are) for reuse across runs.
+
+    Args:
+        name: Your name
+        role: Your role/title
+        company: Your company name
+        hiring_philosophy: One or two sentences on what you optimize for
+        role_story: Why this role exists (narrative, not spec)
+        success_at_90_days: What success looks like 90 days in
+        company_slug: Optional slug to scope the profile to a specific company
+    """
+    from agents.hiring_manager import HiringManagerProfile, save_hiring_manager
+
+    profile = HiringManagerProfile(
+        name=name, role=role, company=company,
+        hiring_philosophy=hiring_philosophy,
+        role_story=role_story,
+        success_at_90_days=success_at_90_days,
+    )
+    path = save_hiring_manager(profile, company_slug or None)
+    return f"Saved to {path}"
+
+
+@mcp.tool()
+async def synthesize_founder_voices(
+    founders: str,
+    rebuild: bool = False,
+    use_web_search: bool = True,
+) -> str:
+    """Synthesize hiring philosophy for a list of founders/operators we admire.
+
+    Cached at profiles/founders/<slug>.json. Subsequent calls reuse the cache
+    unless rebuild=True.
+
+    Args:
+        founders: Comma-separated names (e.g. "Patrick Collison,Tobi Lütke,Eric Yuan")
+        rebuild: Force re-synthesis even if cached
+        use_web_search: Allow Claude to web-search for fresher signals (slower, costlier)
+    """
+    from agents.founder_voice import FounderVoiceAgent
+
+    names = [n.strip() for n in founders.split(",") if n.strip()]
+    if not names:
+        return "Provide at least one founder name."
+
+    agent = FounderVoiceAgent(use_web_search=use_web_search)
+    profiles = agent.synthesize(names, rebuild=rebuild)
+    return json.dumps(profiles, indent=2)
+
+
+@mcp.tool()
 async def list_profiles() -> str:
     """List all available company voice profiles."""
     profiles_dir = PROJECT_DIR / "profiles"
@@ -125,6 +207,8 @@ async def list_profiles() -> str:
 
     profiles = []
     for f in sorted(profiles_dir.glob("*.json")):
+        if f.name.startswith("hiring_manager"):
+            continue
         with open(f) as fh:
             data = json.load(fh)
         profiles.append({

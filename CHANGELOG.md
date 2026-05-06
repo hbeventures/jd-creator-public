@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 — 2026-05-06
+
+### Added
+- **Hiring Manager intake** (`agents/hiring_manager.py`) — captures who YOU are (name, role, hiring philosophy, the story behind the role, what success looks like at 90 days). Persists at `profiles/hiring_manager.json` (or scoped per company). Surface via `--interactive`, individual flags (`--your-name`, `--your-role`, `--your-philosophy`, `--role-story`, `--success-90`), or the `save_hiring_manager_profile` MCP tool.
+- **Founder Voice agent** (`agents/founder_voice.py`) — synthesizes hiring philosophy for named founders/operators we admire. Uses Claude with optional web search to draw from their public essays, interviews, and careers pages. Cached at `profiles/founders/<slug>.json`. Surface via `--founders "Patrick Collison,Tobi Lütke"` or the `synthesize_founder_voices` MCP tool.
+- **Layered context in writer prompt** — the writer now receives four explicit context layers (Company Voice, Hiring Manager, Founder Philosophy, Competitive Analysis) with documented precedence rules. Company voice wins on structure; hiring manager wins on opinion and angle.
+
+### Changed
+- `main.py` adds Phase 0a (hiring manager) and Phase 0c (founder philosophy) to the pipeline.
+- `mcp_server.py` `create_jd` tool now accepts hiring-manager and founders inputs.
+
 ## v1.0.0 — 2026-02-26
 
 ### Built

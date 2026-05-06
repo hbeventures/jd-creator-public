@@ -25,10 +25,18 @@ PROMPTS_DIR = Path(__file__).parent.parent / "prompts"
 class WriterAgent:
     """Generates polished job descriptions using Claude and the custom writing prompt."""
 
-    def __init__(self, api_key: str | None = None, voice_profile: dict | None = None):
+    def __init__(
+        self,
+        api_key: str | None = None,
+        voice_profile: dict | None = None,
+        hiring_manager_prompt: str = "",
+        founder_voice_prompt: str = "",
+    ):
         self.client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
         self.system_prompt = self._load_system_prompt()
         self.voice_profile = voice_profile
+        self.hiring_manager_prompt = hiring_manager_prompt
+        self.founder_voice_prompt = founder_voice_prompt
 
     def write(
         self,
@@ -43,6 +51,10 @@ class WriterAgent:
         system = self.system_prompt
         if self.voice_profile:
             system += "\n\n" + self._format_voice_instructions()
+        if self.hiring_manager_prompt:
+            system += "\n\n" + self.hiring_manager_prompt
+        if self.founder_voice_prompt:
+            system += "\n\n" + self.founder_voice_prompt
 
         user_prompt = self._build_user_prompt(analysis, config, role, role_context)
 

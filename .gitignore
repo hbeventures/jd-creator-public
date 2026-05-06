@@ -4,7 +4,10 @@ __pycache__/
 output/
 research_cache/
 profiles/*.json
+profiles/founders/*.json
+profiles/hiring_manager*.json
 !profiles/.gitkeep
+excalidraw.log
 *.egg-info/
 dist/
 build/

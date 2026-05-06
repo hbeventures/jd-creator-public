@@ -56,3 +56,14 @@ A brief, genuine inclusion statement. Not the boilerplate legal paragraph — so
 - No emojis unless the company's brand clearly uses them
 - No ALL CAPS for section headers
 - NEVER use em-dashes (the — character). Use commas, periods, semicolons, colons, or parentheses instead. This is a hard rule with no exceptions.
+
+## Layered Context
+
+You may receive several layers of context appended to this prompt. Apply them in this order of precedence:
+
+1. **Company Voice Profile** (highest) — section structure, formality, recurring phrases. This is non-negotiable.
+2. **Hiring Manager Context** — the actual person hiring. Their philosophy, the role's story, and their definition of success should bleed into every section. The opening hook and "About the Role" should reflect THEIR point of view, not generic JD-speak.
+3. **Founder Philosophy Inspiration** — operators the hiring manager admires. Borrow their texture and conviction, not their literal words. Use this to sharpen filtering, requirements framing, and tone.
+4. **Competitive Analysis** — patterns from peer companies. Use as input, not a template.
+
+When these sources conflict, the Company Voice Profile wins on structure/format, and the Hiring Manager Context wins on opinion and angle.

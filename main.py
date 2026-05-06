@@ -9,6 +9,7 @@ Usage:
     python main.py --companies "Ramp,Brex,Figma" --role "Lifecycle Marketing"
     python main.py --config config.yaml
     python main.py --companies "Ramp,Brex" --role "Lifecycle Marketing" --your-company yourcompany
+    python main.py --role "Lifecycle Marketing" --interactive
 """
 
 import argparse
@@ -28,6 +29,13 @@ from agents.researcher import ResearchAgent
 from agents.analyzer import AnalysisAgent
 from agents.writer import WriterAgent
 from agents.voice_profiler import VoiceProfiler
+from agents.hiring_manager import (
+    HiringManagerProfile,
+    load_hiring_manager,
+    save_hiring_manager,
+    interactive_intake,
+)
+from agents.founder_voice import FounderVoiceAgent
 
 console = Console()
 
@@ -107,6 +115,46 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Force rebuild the voice profile even if one already exists",
     )
+
+    # Hiring manager intake (who YOU are)
+    parser.add_argument(
+        "--interactive", "-i",
+        action="store_true",
+        help="Walk through an interactive intake of who you are and what you're hiring for",
+    )
+    parser.add_argument("--your-name", type=str, help="Your name (the hiring manager)")
+    parser.add_argument("--your-role", type=str, help="Your role/title (e.g. 'Head of Marketing')")
+    parser.add_argument(
+        "--your-philosophy", type=str,
+        help="Your hiring philosophy (one or two sentences — what you optimize for)",
+    )
+    parser.add_argument(
+        "--role-story", type=str,
+        help="Why this role exists now (the narrative, not the spec)",
+    )
+    parser.add_argument(
+        "--success-90", type=str,
+        help="What success looks like 90 days into the role",
+    )
+    parser.add_argument(
+        "--rebuild-manager-profile", action="store_true",
+        help="Force rebuild the hiring manager profile via interactive intake",
+    )
+
+    # Inspiration sources (companies + founders we admire)
+    parser.add_argument(
+        "--founders", type=str, default="",
+        help="Comma-separated founders/operators we admire (e.g. 'Patrick Collison,Tobi Lütke')",
+    )
+    parser.add_argument(
+        "--rebuild-founders", action="store_true",
+        help="Force rebuild founder philosophy profiles even if cached",
+    )
+    parser.add_argument(
+        "--no-web-search", action="store_true",
+        help="Disable web search when synthesizing founder philosophy (use Claude training data only)",
+    )
+
     return parser.parse_args()
 
 
@@ -122,15 +170,19 @@ def build_config_from_args(args: argparse.Namespace) -> dict:
         config = load_config(args.config)
     else:
         if not args.companies or not args.role:
-            console.print("[red]Error:[/] Either --config or both --companies and --role are required.")
-            sys.exit(1)
-
-        company_names = [c.strip() for c in args.companies.split(",")]
-        config = {
-            "companies": [{"name": name} for name in company_names],
-            "role": args.role,
-            "output": {},
-        }
+            # Allow --role with --interactive or --skip-research without --companies
+            if args.role and (args.interactive or args.skip_research):
+                config = {"companies": [], "role": args.role, "output": {}}
+            else:
+                console.print("[red]Error:[/] Either --config or both --companies and --role are required.")
+                sys.exit(1)
+        else:
+            company_names = [c.strip() for c in args.companies.split(",")]
+            config = {
+                "companies": [{"name": name} for name in company_names],
+                "role": args.role,
+                "output": {},
+            }
 
     # CLI args override config file values
     output = config.get("output", {})
@@ -165,7 +217,52 @@ def build_config_from_args(args: argparse.Namespace) -> dict:
     if args.rebuild_profile:
         config["rebuild_profile"] = True
 
+    # Hiring manager + founder settings
+    config["interactive"] = args.interactive
+    config["rebuild_manager_profile"] = args.rebuild_manager_profile
+    config["hiring_manager_overrides"] = {
+        "name": args.your_name or "",
+        "role": args.your_role or "",
+        "company": args.your_company_name or "",
+        "hiring_philosophy": args.your_philosophy or "",
+        "role_story": args.role_story or "",
+        "success_at_90_days": args.success_90 or "",
+    }
+    config["founders"] = [f.strip() for f in args.founders.split(",") if f.strip()]
+    config["rebuild_founders"] = args.rebuild_founders
+    config["use_web_search"] = not args.no_web_search
+
     return config
+
+
+def resolve_hiring_manager(config: dict) -> HiringManagerProfile | None:
+    """Load, override, prompt-for, or skip the hiring manager profile."""
+    slug = config.get("your_company_slug")
+    overrides = config.get("hiring_manager_overrides", {})
+    has_overrides = any(overrides.values())
+
+    existing = load_hiring_manager(slug) or load_hiring_manager(None)
+
+    if config.get("rebuild_manager_profile") or config.get("interactive"):
+        return interactive_intake(slug, existing)
+
+    if existing and not has_overrides:
+        # Use the saved profile as-is
+        return existing
+
+    if has_overrides:
+        # Merge: start from existing, layer overrides on top
+        base = existing.to_dict() if existing else {}
+        for k, v in overrides.items():
+            if v:
+                base[k] = v
+        profile = HiringManagerProfile.from_dict(base)
+        if not profile.is_empty():
+            save_hiring_manager(profile, slug)
+            return profile
+
+    # Nothing saved, no flags, no interactive — proceed without it
+    return None
 
 
 async def run_pipeline(config: dict, output_dir: str, skip_research: bool = False):
@@ -187,13 +284,15 @@ async def run_pipeline(config: dict, output_dir: str, skip_research: bool = Fals
         about_company=output_config.get("about_company", ""),
     )
 
-    # ── Phase 0: Voice Profile ────────────────────────────────────────
+    # ── Phase 0a: Hiring Manager Profile ─────────────────────────────
+    manager_profile = resolve_hiring_manager(config)
+
+    # ── Phase 0b: Company Voice Profile ──────────────────────────────
     voice_profile = None
     your_company_slug = config.get("your_company_slug")
     your_company_name = config.get("your_company_name", "")
 
     if your_company_slug:
-        # Try to load existing profile first
         profiler = VoiceProfiler(api_key=api_key)
         if not config.get("rebuild_profile"):
             voice_profile = VoiceProfiler.load_profile(your_company_name or your_company_slug)
@@ -206,22 +305,40 @@ async def run_pipeline(config: dict, output_dir: str, skip_research: bool = Fals
                 your_company_slug,
             )
 
-        # Use company boilerplate as about_company if not already set
         if voice_profile and not output_cfg.about_company:
             output_cfg.about_company = voice_profile.get("about_company_boilerplate", "")
 
+    # ── Phase 0c: Founder Philosophy ─────────────────────────────────
+    founder_profiles: list[dict] = []
+    founders = config.get("founders") or []
+    if founders:
+        console.print(f"\n[bold blue]🧠 Founder philosophy[/] for {len(founders)} operator(s)...")
+        agent = FounderVoiceAgent(api_key=api_key, use_web_search=config.get("use_web_search", True))
+        founder_profiles = agent.synthesize(founders, rebuild=config.get("rebuild_founders", False))
+
+    # ── Banner ───────────────────────────────────────────────────────
+    panel_lines = [
+        f"[bold]Role:[/] {role}",
+        f"[bold]Research:[/] {', '.join(c['name'] for c in companies) or '(none)'}",
+        f"[bold]Output for:[/] {output_cfg.company_name}",
+    ]
+    if voice_profile:
+        panel_lines.append("[bold]Voice profile:[/] ✓ loaded")
+    if manager_profile:
+        who = manager_profile.name or "(unnamed)"
+        panel_lines.append(f"[bold]Hiring manager:[/] {who}")
+    if founder_profiles:
+        names = ", ".join(p.get("name", "?") for p in founder_profiles if p.get("known"))
+        panel_lines.append(f"[bold]Founder voices:[/] {names or '(none recognized)'}")
     console.print(Panel(
-        f"[bold]Role:[/] {role}\n"
-        f"[bold]Research:[/] {', '.join(c['name'] for c in companies)}\n"
-        f"[bold]Output for:[/] {output_cfg.company_name}"
-        + (f"\n[bold]Voice profile:[/] ✓ loaded" if voice_profile else ""),
+        "\n".join(panel_lines),
         title="[bold blue]JD Creator[/]",
         border_style="blue",
     ))
 
     # ── Phase 1: Research ────────────────────────────────────────────
     job_descriptions = []
-    if not skip_research:
+    if not skip_research and companies:
         researcher = ResearchAgent()
         try:
             job_descriptions = await researcher.research(companies, role)
@@ -252,7 +369,15 @@ async def run_pipeline(config: dict, output_dir: str, skip_research: bool = Fals
     console.print(f"[dim]Saved analysis to {analysis_path}[/]")
 
     # ── Phase 3: Writing ─────────────────────────────────────────────
-    writer = WriterAgent(api_key=api_key, voice_profile=voice_profile)
+    hiring_manager_prompt = manager_profile.format_for_prompt() if manager_profile else ""
+    founder_voice_prompt = FounderVoiceAgent.format_for_prompt(founder_profiles) if founder_profiles else ""
+
+    writer = WriterAgent(
+        api_key=api_key,
+        voice_profile=voice_profile,
+        hiring_manager_prompt=hiring_manager_prompt,
+        founder_voice_prompt=founder_voice_prompt,
+    )
     jd_markdown = writer.write(analysis, output_cfg, role, role_context=role_context)
 
     # Generate filenames: COMPANY-ROLE-MONTH-YEAR-VXXX
